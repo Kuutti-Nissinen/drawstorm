@@ -1,0 +1,431 @@
+
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DrawStorm 🎨</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101426;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+}
+header{
+ padding:20px;background:linear-gradient(120deg,#713bff,#ed3ca5);
+}
+h1{font-size:38px;margin:0;font-weight:900}
+header p{margin:7px 0 0;color:#ffe4fa}
+main{max-width:900px;margin:auto;padding:16px}
+.panel{
+ background:#1b223b;border:1px solid #343d5e;
+ border-radius:18px;padding:18px;margin:14px 0;
+}
+button,select{
+ border:0;border-radius:11px;padding:12px 17px;
+ font-size:15px;font-weight:bold;cursor:pointer;
+}
+button{background:#7955ff;color:white}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.green{background:#14bd83}
+.red{background:#e94b68}
+.orange{background:#ef9c36}
+.gray{background:#45516f}
+select{background:#303b59;color:white}
+.stats{
+ display:flex;justify-content:space-around;gap:8px;
+ flex-wrap:wrap;font-size:17px;font-weight:bold;
+}
+.stat{background:#293452;padding:12px;border-radius:12px;flex:1}
+.stat span{display:block;color:#ffdc63;font-size:25px;margin-top:5px}
+#timer{font-size:36px;color:#ffdf62}
+#word{font-size:28px;color:#ffda69;font-weight:900}
+#canvas{
+ width:100%;height:380px;background:white;
+ border-radius:13px;touch-action:none;display:block;
+ cursor:crosshair;
+}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:14px 0}
+.colors{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:12px}
+.color{
+ width:32px;height:32px;border-radius:50%;
+ border:3px solid white;padding:0;
+}
+.active{outline:3px solid #ffdc61;outline-offset:3px}
+#history{text-align:left;max-height:180px;overflow:auto}
+.history-item{padding:7px;border-bottom:1px solid #343d5e}
+.hidden{display:none!important}
+#message{font-size:19px;color:#69f0bd;font-weight:bold;margin:12px}
+footer{padding:25px;color:#8f9ab6}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎨 DrawStorm</h1>
+<p>Piirrä. Arvaa. Voita. ⚡</p>
+</header>
+
+<main>
+
+<div class="panel" id="setup">
+<h2>⚡ Aloitetaan peli!</h2>
+<p>Valitse pelin kieli:</p>
+<select id="language">
+<option value="fi">🇫🇮 Suomi</option>
+<option value="en">🇬🇧 English</option>
+</select>
+<p>Pelissä on 60 sekuntia aikaa!</p>
+<button class="green" onclick="startGame()">🚀 ALOITA PELI</button>
+</div>
+
+<div id="game" class="hidden">
+
+<div class="panel">
+<div class="stats">
+<div class="stat">🏆 Pisteet<span id="score">0</span></div>
+<div class="stat">⏱️ Aikaa<span id="timer">60</span></div>
+<div class="stat">⭐ Ennätys<span id="record">0</span></div>
+</div>
+</div>
+
+<div class="panel" id="secretPanel">
+<h3>🤫 Piirtäjän salainen sana</h3>
+<div id="word">???</div>
+<p id="secretInfo">Vain piirtäjä saa nähdä sanan!</p>
+<button class="green" onclick="revealCanvas()">👀 Näytä arvaajille</button>
+</div>
+
+<div class="panel">
+<h3>🖌️ Piirtoalue</h3>
+<canvas id="canvas"></canvas>
+
+<div class="tools">
+<button onclick="setTool('pen')" id="penBtn">✏️ Kynä</button>
+<button onclick="setTool('eraser')">🧽 Pyyhekumi</button>
+<button class="gray" onclick="clearCanvas()">🗑️ Tyhjennä</button>
+</div>
+
+<div class="colors" id="colors"></div>
+
+<div>
+<label>Kynän koko: <span id="sizeValue">6</span></label><br>
+<input type="range" min="2" max="30" value="6"
+oninput="brushSize=+this.value;sizeValue.textContent=this.value">
+</div>
+</div>
+
+<div class="panel">
+<h3>🎯 Arvasitteko oikein?</h3>
+<button class="green" onclick="correct()">✅ OIKEIN! +1</button>
+<button class="orange" onclick="skipWord()">⏭️ OHITA SANA</button>
+<div id="message"></div>
+</div>
+
+<div class="panel">
+<h3>📜 Pelihistoria</h3>
+<div id="history">Ei vielä sanoja.</div>
+</div>
+
+<div class="panel">
+<button class="red" onclick="endGame()">Lopeta peli</button>
+</div>
+</div>
+
+<div class="panel hidden" id="results">
+<h2>🏆 Peli päättyi!</h2>
+<div style="font-size:55px">🎉</div>
+<h2 id="finalScore">0 pistettä</h2>
+<p id="recordMessage"></p>
+<div id="finalHistory"></div>
+<button class="green" onclick="resetGame()">🔄 Pelaa uudelleen</button>
+</div>
+
+</main>
+
+<footer>
+DrawStorm © 2026 · Piirtäkää ja arvatkaa! 🎨
+</footer>
+
+<script>
+const words={
+fi:[
+"kissa","koira","elefantti","aurinko","kuu","tähti",
+"pizza","hampurilainen","jäätelö","omena","banaani",
+"auto","polkupyörä","lentokone","juna","laiva",
+"talo","linna","koulu","kirkko","silta",
+"puu","kukka","sieni","perhonen","käärme",
+"lohikäärme","yksisarvinen","robotti","avaruusalus",
+"raketti","merenneito","haamu","vampyyri",
+"joulupukki","lumiukko","sateenkaari","ukkonen",
+"sateenvarjo","kruunu","kitara","piano","jalkapallo",
+"koripallo","hiihtäjä","uimari","kokki","poliisi",
+"palomies","lääkäri","merirosvo","kuningas",
+"prinsessa","noita","apina","pingviini","kirahvi",
+"leijona","krokotiili","kilpikonna","mustekala",
+"jäätelöauto","puhelin","tietokone","televisio"
+],
+en:[
+"cat","dog","elephant","sun","moon","star",
+"pizza","hamburger","ice cream","apple","banana",
+"car","bicycle","airplane","train","ship",
+"house","castle","school","church","bridge",
+"tree","flower","mushroom","butterfly","snake",
+"dragon","unicorn","robot","spaceship","rocket",
+"mermaid","ghost","vampire","Santa Claus",
+"snowman","rainbow","thunder","umbrella","crown",
+"guitar","piano","football","basketball","skier",
+"swimmer","chef","police officer","firefighter",
+"doctor","pirate","king","princess","witch",
+"monkey","penguin","giraffe","lion","crocodile",
+"turtle","octopus","ice cream truck","phone",
+"computer","television"
+]
+};
+
+const palette=[
+"#000000","#ffffff","#ff3030","#ff8c00",
+"#ffd900","#19bd62","#00b9e8","#2464ff",
+"#923bff","#ed35ad","#87512d","#777777"
+];
+
+let canvas,ctx;
+let drawing=false;
+let score=0,time=60;
+let currentWord="";
+let remaining=[];
+let history=[];
+let timerInterval=null;
+let brushSize=6;
+let tool="pen";
+let color="#000000";
+let active=false;
+let wordVisible=false;
+let audioContext=null;
+
+function sound(freq=600,duration=.12){
+ try{
+  audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();
+  let osc=audioContext.createOscillator();
+  let gain=audioContext.createGain();
+  osc.connect(gain);gain.connect(audioContext.destination);
+  osc.frequency.value=freq;
+  gain.gain.setValueAtTime(.12,audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);
+  osc.start();osc.stop(audioContext.currentTime+duration);
+ }catch(e){}
+}
+
+function setupCanvas(){
+ canvas=document.getElementById("canvas");
+ ctx=canvas.getContext("2d");
+ let rect=canvas.getBoundingClientRect();
+ let old=document.createElement("canvas");
+ old.width=canvas.width;old.height=canvas.height;
+ if(canvas.width)old.getContext("2d").drawImage(canvas,0,0);
+ canvas.width=rect.width*devicePixelRatio;
+ canvas.height=380*devicePixelRatio;
+ ctx.scale(devicePixelRatio,devicePixelRatio);
+ ctx.fillStyle="white";
+ ctx.fillRect(0,0,rect.width,380);
+ if(old.width)ctx.drawImage(old,0,0,old.width,old.height,0,0,rect.width,380);
+ ctx.lineCap="round";
+ ctx.lineJoin="round";
+}
+
+function startGame(){
+ score=0;time=60;history=[];
+ remaining=[...words[document.getElementById("language").value]];
+ shuffle(remaining);
+ document.getElementById("setup").classList.add("hidden");
+ document.getElementById("results").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ document.getElementById("record").textContent=getRecord();
+ updateStats();
+ createColors();
+ setupCanvas();
+ nextWord();
+ active=true;
+ timerInterval=setInterval(()=>{
+  if(!active)return;
+  time--;
+  updateStats();
+  if(time<=10&&time>0)sound(800,.08);
+  if(time<=0)endGame();
+ },1000);
+}
+
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){
+  let j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+}
+
+function getRecord(){
+ return Number(localStorage.getItem("drawstormRecord")||0);
+}
+
+function updateStats(){
+ document.getElementById("score").textContent=score;
+ document.getElementById("timer").textContent=time;
+ document.getElementById("timer").style.color=time<=10?"#ff536b":"#ffdf62";
+ document.getElementById("record").textContent=getRecord();
+}
+
+function nextWord(){
+ if(remaining.length===0){
+  remaining=[...words[document.getElementById("language").value]];
+  shuffle(remaining);
+ }
+ currentWord=remaining.pop();
+ wordVisible=false;
+ document.getElementById("word").textContent=currentWord;
+ document.getElementById("secretInfo").textContent=
+ "Piirtäjä: paina Näytä arvaajille, kun olet katsonut sanan.";
+ document.getElementById("secretPanel").classList.remove("hidden");
+ document.getElementById("message").textContent="";
+ clearCanvas();
+}
+
+function revealCanvas(){
+ if(!active)return;
+ wordVisible=true;
+ document.getElementById("secretPanel").classList.add("hidden");
+ document.getElementById("message").textContent="🎨 Piirtäkää! Muut saavat arvata!";
+ sound(500);
+}
+
+function correct(){
+ if(!active||!wordVisible)return;
+ score++;
+ history.unshift({word:currentWord,status:"✅ Oikein"});
+ renderHistory();
+ updateStats();
+ sound(850,.2);
+ document.getElementById("message").textContent="🎉 OIKEIN! +1 piste!";
+ nextWord();
+}
+
+function skipWord(){
+ if(!active||!wordVisible)return;
+ history.unshift({word:currentWord,status:"⏭️ Ohitettu"});
+ renderHistory();
+ sound(300);
+ nextWord();
+}
+
+function renderHistory(){
+ document.getElementById("history").innerHTML=history.map(h=>
+  `<div class="history-item">${h.status} — ${escapeHTML(h.word)}</div>`
+ ).join("");
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function createColors(){
+ let box=document.getElementById("colors");
+ box.innerHTML="";
+ palette.forEach(c=>{
+  let b=document.createElement("button");
+  b.className="color";
+  b.style.background=c;
+  b.onclick=()=>{
+   color=c;tool="pen";
+   document.querySelectorAll(".color").forEach(x=>x.classList.remove("active"));
+   b.classList.add("active");
+  };
+  if(c===color)b.classList.add("active");
+  box.appendChild(b);
+ });
+}
+
+function setTool(t){
+ tool=t;
+ sound(450);
+}
+
+function clearCanvas(){
+ if(!ctx)return;
+ let rect=canvas.getBoundingClientRect();
+ ctx.fillStyle="white";
+ ctx.fillRect(0,0,rect.width,rect.height);
+}
+
+function getPosition(e){
+ let r=canvas.getBoundingClientRect();
+ return {x:e.clientX-r.left,y:e.clientY-r.top};
+}
+
+canvas=document.getElementById("canvas");
+
+canvas.addEventListener("pointerdown",e=>{
+ if(!active||!wordVisible)return;
+ drawing=true;
+ canvas.setPointerCapture(e.pointerId);
+ let p=getPosition(e);
+ ctx.beginPath();
+ ctx.moveTo(p.x,p.y);
+ ctx.lineTo(p.x+.1,p.y+.1);
+ ctx.strokeStyle=tool==="eraser"?"white":color;
+ ctx.lineWidth=tool==="eraser"?brushSize*3:brushSize;
+ ctx.stroke();
+});
+
+canvas.addEventListener("pointermove",e=>{
+ if(!drawing)return;
+ let p=getPosition(e);
+ ctx.lineTo(p.x,p.y);
+ ctx.strokeStyle=tool==="eraser"?"white":color;
+ ctx.lineWidth=tool==="eraser"?brushSize*3:brushSize;
+ ctx.stroke();
+});
+
+function stopDrawing(){
+ drawing=false;
+ ctx&&ctx.closePath();
+}
+canvas.addEventListener("pointerup",stopDrawing);
+canvas.addEventListener("pointercancel",stopDrawing);
+canvas.addEventListener("pointerleave",stopDrawing);
+
+function endGame(){
+ if(!active)return;
+ active=false;
+ clearInterval(timerInterval);
+ let old=getRecord();
+ if(score>old){
+  localStorage.setItem("drawstormRecord",score);
+  document.getElementById("recordMessage").textContent=
+   "🎉 Uusi ennätys! Onneksi olkoon!";
+ }else{
+  document.getElementById("recordMessage").textContent=
+   "🏆 Ennätyksesi on "+getRecord()+" pistettä.";
+ }
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("results").classList.remove("hidden");
+ document.getElementById("finalScore").textContent=score+" pistettä!";
+ document.getElementById("finalHistory").innerHTML=
+  "<h3>📜 Kierroksen historia</h3>"+
+  history.map(h=>`<div class="history-item">${h.status} — ${escapeHTML(h.word)}</div>`).join("");
+ sound(900,.4);
+}
+
+function resetGame(){
+ document.getElementById("results").classList.add("hidden");
+ document.getElementById("setup").classList.remove("hidden");
+}
+
+window.addEventListener("resize",()=>{
+ if(canvas&&active){
+  // Piirtoalue säilytetään normaalissa pelissä.
+ }
+});
+</script>
+</body>
+</html>
