@@ -1,5 +1,5 @@
 
-# DrawStorm 🎨⚡
+# DrawStorm ✏️💡
 
 **DrawStorm** is a free digital drawing and word-guessing party game where creativity, imagination and fun come together!
 
