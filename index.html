@@ -7,56 +7,156 @@
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;background:#101426;color:white;
-  font-family:Arial,sans-serif;text-align:center;
+  margin:0;
+  background:#101426;
+  color:#ffffff;
+  font-family:Arial,sans-serif;
+  text-align:center;
 }
 header{
-  padding:20px;background:linear-gradient(120deg,#713bff,#ed3ca5);
+  padding:20px;
+  background:linear-gradient(120deg,#713bff,#ed3ca5);
 }
-h1{font-size:38px;margin:0;font-weight:900}
-header p{margin:7px 0 0;color:#ffe4fa}
-main{max-width:900px;margin:auto;padding:16px}
+h1{
+  font-size:38px;
+  margin:0;
+  font-weight:900;
+}
+header p{
+  margin:7px 0 0;
+  color:#ffe4fa;
+}
+main{
+  max-width:900px;
+  margin:0 auto;
+  padding:16px;
+}
 .panel{
-  background:#1b223b;border:1px solid #343d5e;
-  border-radius:18px;padding:18px;margin:14px 0;
+  background:#1b223b;
+  border:1px solid #343d5e;
+  border-radius:18px;
+  padding:18px;
+  margin:14px 0;
 }
 button,select{
-  border:0;border-radius:11px;padding:12px 17px;
-  font-size:15px;font-weight:bold;cursor:pointer;
+  border:0;
+  border-radius:11px;
+  padding:12px 17px;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
 }
-button{background:#7955ff;color:white}
-button:hover{filter:brightness(1.15)}
-button:disabled{opacity:.4;cursor:not-allowed}
-.green{background:#14bd83}
-.red{background:#e94b68}
-.orange{background:#ef9c36}
-.gray{background:#45516f}
-select{background:#303b59;color:white}
+button{
+  background:#7955ff;
+  color:#ffffff;
+}
+button:hover{
+  filter:brightness(1.15);
+}
+button:disabled{
+  opacity:0.4;
+  cursor:not-allowed;
+}
+.green{background:#14bd83;}
+.red{background:#e94b68;}
+.orange{background:#ef9c36;}
+.gray{background:#45516f;}
+select{
+  background:#303b59;
+  color:#ffffff;
+}
 .stats{
-  display:flex;justify-content:space-around;gap:8px;
-  flex-wrap:wrap;font-size:17px;font-weight:bold;
+  display:flex;
+  justify-content:space-around;
+  gap:8px;
+  flex-wrap:wrap;
+  font-size:17px;
+  font-weight:bold;
 }
-.stat{background:#293452;padding:12px;border-radius:12px;flex:1;min-width:140px}
-.stat-value{display:block;color:#ffdc63;font-size:25px;margin-top:5px}
-#timer{font-size:36px;color:#ffdf62}
-#word{font-size:28px;color:#ffda69;font-weight:900;min-height:36px}
+.stat{
+  background:#293452;
+  padding:12px;
+  border-radius:12px;
+  flex:1;
+  min-width:140px;
+}
+.stat-label{
+  display:block;
+}
+.stat-value{
+  display:block;
+  color:#ffdc63;
+  font-size:25px;
+  margin-top:5px;
+}
+#timer{
+  font-size:36px;
+  color:#ffdf62;
+}
+#word{
+  font-size:28px;
+  color:#ffda69;
+  font-weight:900;
+  min-height:36px;
+  margin:8px 0;
+}
 #canvas{
-  width:100%;height:380px;background:white;
-  border-radius:13px;touch-action:none;display:block;
+  width:100%;
+  height:380px;
+  background:#ffffff;
+  border-radius:13px;
+  touch-action:none;
+  display:block;
   cursor:crosshair;
 }
-.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:14px 0}
-.colors{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:12px}
-.color{
-  width:32px;height:32px;border-radius:50%;
-  border:3px solid white;padding:0;
+.tools{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:9px;
+  margin:14px 0;
 }
-.active{outline:3px solid #ffdc61;outline-offset:3px}
-#history,#finalHistory{text-align:left;max-height:180px;overflow:auto}
-.history-item{padding:7px;border-bottom:1px solid #343d5e}
-.hidden{display:none!important}
-#message{font-size:19px;color:#69f0bd;font-weight:bold;margin:12px;min-height:24px}
-footer{padding:25px;color:#8f9ab6}
+.colors{
+  display:flex;
+  gap:9px;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin:12px;
+}
+.color{
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  border:3px solid #ffffff;
+  padding:0;
+}
+.active{
+  outline:3px solid #ffdc61;
+  outline-offset:3px;
+}
+#history,#finalHistory{
+  text-align:left;
+  max-height:180px;
+  overflow:auto;
+}
+.history-item{
+  padding:7px;
+  border-bottom:1px solid #343d5e;
+}
+.hidden{
+  display:none !important;
+}
+#message{
+  font-size:19px;
+  color:#69f0bd;
+  font-weight:bold;
+  margin:12px;
+  min-height:24px;
+}
+footer{
+  padding:25px;
+  color:#8f9ab6;
+}
 </style>
 </head>
 <body>
@@ -83,9 +183,18 @@ footer{padding:25px;color:#8f9ab6}
 
     <div class="panel">
       <div class="stats">
-        <div class="stat"><span id="scoreLabel">🏆 Score</span><span class="stat-value" id="score">0</span></div>
-        <div class="stat"><span id="timerLabel">⏱️ Time</span><span class="stat-value" id="timer">60</span></div>
-        <div class="stat"><span id="recordLabel">⭐ High Score</span><span class="stat-value" id="record">0</span></div>
+        <div class="stat">
+          <span class="stat-label" id="scoreLabel">🏆 Score</span>
+          <span class="stat-value" id="score">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" id="timerLabel">⏱️ Time</span>
+          <span class="stat-value" id="timer">60</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" id="recordLabel">⭐ High Score</span>
+          <span class="stat-value" id="record">0</span>
+        </div>
       </div>
     </div>
 
@@ -112,7 +221,7 @@ footer{padding:25px;color:#8f9ab6}
       <div>
         <label><span id="sizeLabel">Brush size</span>: <span id="sizeValue">6</span></label><br>
         <input type="range" min="2" max="30" value="6"
-          oninput="brushSize=+this.value;document.getElementById('sizeValue').textContent=this.value">
+          oninput="brushSize = Number(this.value); document.getElementById('sizeValue').textContent = this.value;">
       </div>
     </div>
 
@@ -273,7 +382,8 @@ const palette = [
 const canvas = document.getElementById("canvas");
 const ctx = canvas ? canvas.getContext("2d") : null;
 let drawing = false;
-let score = 0, time = 60;
+let score = 0;
+let time = 60;
 let currentWord = "";
 let remaining = [];
 let history = [];
@@ -332,8 +442,12 @@ function applyLanguage(lang) {
 
 function sound(freq = 600, duration = 0.12) {
   try {
-    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioContext.state === "suspended") audioContext.resume();
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    audioContext = audioContext || new AudioCtx();
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
     const osc = audioContext.createOscillator();
     const gain = audioContext.createGain();
     osc.connect(gain);
@@ -349,7 +463,7 @@ function sound(freq = 600, duration = 0.12) {
 function setupCanvas() {
   if (!canvas || !ctx) return;
   const rect = canvas.getBoundingClientRect();
-  const width = Math.max(300, rect.width || canvas.clientWidth || 600);
+  const width = Math.max(260, rect.width || canvas.clientWidth || 600);
   const height = 380;
   const dpr = window.devicePixelRatio || 1;
   const old = document.createElement("canvas");
@@ -361,7 +475,7 @@ function setupCanvas() {
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = "white";
+  ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, width, height);
   if (old.width && old.height) {
     ctx.drawImage(old, 0, 0, old.width, old.height, 0, 0, width, height);
@@ -384,8 +498,11 @@ function startGame() {
   document.getElementById("game").classList.remove("hidden");
   updateStats();
   createColors();
-  requestAnimationFrame(() => setupCanvas());
   nextWord();
+  requestAnimationFrame(() => {
+    setupCanvas();
+    clearCanvas();
+  });
   active = true;
   timerInterval = setInterval(() => {
     if (!active) return;
@@ -489,7 +606,11 @@ function renderHistory() {
 
 function escapeHTML(s) {
   return String(s).replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   }[c]));
 }
 
@@ -498,6 +619,7 @@ function createColors() {
   box.innerHTML = "";
   palette.forEach(c => {
     const b = document.createElement("button");
+    b.type = "button";
     b.className = "color";
     b.style.background = c;
     b.onclick = () => {
@@ -519,26 +641,31 @@ function setTool(tName) {
 function clearCanvas() {
   if (!ctx || !canvas) return;
   const rect = canvas.getBoundingClientRect();
-  const width = Math.max(300, rect.width || canvas.clientWidth || 600);
-  ctx.fillStyle = "white";
+  const width = Math.max(260, rect.width || canvas.clientWidth || 600);
+  ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, width, 380);
 }
 
 function getPosition(e) {
   const r = canvas.getBoundingClientRect();
-  return { x: e.clientX - r.left, y: e.clientY - r.top };
+  return {
+    x: e.clientX - r.left,
+    y: e.clientY - r.top
+  };
 }
 
 if (canvas && ctx) {
   canvas.addEventListener("pointerdown", e => {
     if (!active || !wordVisible) return;
     drawing = true;
-    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch (err) {}
     const p = getPosition(e);
     ctx.beginPath();
     ctx.moveTo(p.x, p.y);
     ctx.lineTo(p.x + 0.1, p.y + 0.1);
-    ctx.strokeStyle = tool === "eraser" ? "white" : color;
+    ctx.strokeStyle = tool === "eraser" ? "#ffffff" : color;
     ctx.lineWidth = tool === "eraser" ? brushSize * 3 : brushSize;
     ctx.stroke();
   });
@@ -547,7 +674,7 @@ if (canvas && ctx) {
     if (!drawing) return;
     const p = getPosition(e);
     ctx.lineTo(p.x, p.y);
-    ctx.strokeStyle = tool === "eraser" ? "white" : color;
+    ctx.strokeStyle = tool === "eraser" ? "#ffffff" : color;
     ctx.lineWidth = tool === "eraser" ? brushSize * 3 : brushSize;
     ctx.stroke();
   });
@@ -593,7 +720,9 @@ function resetGame() {
 }
 
 window.addEventListener("resize", () => {
-  if (canvas && active) setupCanvas();
+  if (canvas && active) {
+    setupCanvas();
+  }
 });
 
 applyLanguage(getLang());
