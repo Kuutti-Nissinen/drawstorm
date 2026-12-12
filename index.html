@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DrawStorm ✏️💡<title>
+<title>DrawStorm 🖌️⚡</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -37,7 +37,7 @@ select{background:#303b59;color:white}
   flex-wrap:wrap;font-size:17px;font-weight:bold;
 }
 .stat{background:#293452;padding:12px;border-radius:12px;flex:1;min-width:140px}
-.stat span{display:block;color:#ffdc63;font-size:25px;margin-top:5px}
+.stat-value{display:block;color:#ffdc63;font-size:25px;margin-top:5px}
 #timer{font-size:36px;color:#ffdf62}
 #word{font-size:28px;color:#ffda69;font-weight:900;min-height:36px}
 #canvas{
@@ -62,8 +62,8 @@ footer{padding:25px;color:#8f9ab6}
 <body>
 
 <header>
-  <h1 id="appTitle">🎨 DrawStorm</h1>
-  <p id="appSubtitle">Draw. Guess. Win. ⚡</p>
+  <h1 id="appTitle">🖌️⚡ DrawStorm</h1>
+  <p id="appSubtitle">Draw. Guess. Win. ✏️💡🏆</p>
 </header>
 
 <main>
@@ -83,16 +83,16 @@ footer{padding:25px;color:#8f9ab6}
 
     <div class="panel">
       <div class="stats">
-        <div class="stat"><span-label id="scoreLabel">🏆 Score</span-label><span id="score">0</span></div>
-        <div class="stat"><span-label id="timerLabel">⏱️ Time</span-label><span id="timer">60</span></div>
-        <div class="stat"><span-label id="recordLabel">⭐ High Score</span-label><span id="record">0</span></div>
+        <div class="stat"><span id="scoreLabel">🏆 Score</span><span class="stat-value" id="score">0</span></div>
+        <div class="stat"><span id="timerLabel">⏱️ Time</span><span class="stat-value" id="timer">60</span></div>
+        <div class="stat"><span id="recordLabel">⭐ High Score</span><span class="stat-value" id="record">0</span></div>
       </div>
     </div>
 
     <div class="panel" id="secretPanel">
       <h3 id="secretHeading">🤫 Drawer's Secret Word</h3>
       <div id="word">???</div>
-      <p id="secretInfo">Only the drawer should see the word!</p>
+      <p id="secretInfo">Drawer: tap Show/Hide Word to peek, then Show to Guessers.</p>
       <button class="gray" id="toggleWordBtn" onclick="toggleWordVisibility()">👁️ Show / Hide Word</button>
       <button class="green" id="revealBtn" onclick="revealCanvas()">👀 Show to Guessers</button>
     </div>
@@ -112,7 +112,7 @@ footer{padding:25px;color:#8f9ab6}
       <div>
         <label><span id="sizeLabel">Brush size</span>: <span id="sizeValue">6</span></label><br>
         <input type="range" min="2" max="30" value="6"
-          oninput="brushSize=+this.value;sizeValue.textContent=this.value">
+          oninput="brushSize=+this.value;document.getElementById('sizeValue').textContent=this.value">
       </div>
     </div>
 
@@ -146,15 +146,15 @@ footer{padding:25px;color:#8f9ab6}
 </main>
 
 <footer id="footerText">
-  DrawStorm © 2026 · Draw and guess! 🎨
+  DrawStorm © 2026 · Draw and guess! 🖌️⚡
 </footer>
 
 <script>
 const i18n = {
   en: {
     langAttr: "en",
-    title: "DrawStorm 🎨",
-    subtitle: "Draw. Guess. Win. ⚡",
+    title: "DrawStorm 🖌️⚡",
+    subtitle: "Draw. Guess. Win. ✏️💡🏆",
     setupTitle: "⚡ Let's start the game!",
     langLabel: "Choose game language:",
     timeInfo: "You have 60 seconds!",
@@ -179,7 +179,7 @@ const i18n = {
     endBtn: "End Game",
     resultsTitle: "🏆 Game Over!",
     restartBtn: "🔄 Play Again",
-    footer: "DrawStorm © 2026 · Draw and guess! 🎨",
+    footer: "DrawStorm © 2026 · Draw and guess! 🖌️⚡",
     drawingMsg: "🎨 Draw now! Others can guess!",
     correctMsg: "🎉 CORRECT! +1 point!",
     statusCorrect: "✅ Correct",
@@ -191,8 +191,8 @@ const i18n = {
   },
   fi: {
     langAttr: "fi",
-    title: "DrawStorm 🎨",
-    subtitle: "Piirrä. Arvaa. Voita. ⚡",
+    title: "DrawStorm 🖌️⚡",
+    subtitle: "Piirrä. Arvaa. Voita. ✏️💡🏆",
     setupTitle: "⚡ Aloitetaan peli!",
     langLabel: "Valitse pelin kieli:",
     timeInfo: "Pelissä on 60 sekuntia aikaa!",
@@ -217,7 +217,7 @@ const i18n = {
     endBtn: "Lopeta peli",
     resultsTitle: "🏆 Peli päättyi!",
     restartBtn: "🔄 Pelaa uudelleen",
-    footer: "DrawStorm © 2026 · Piirtäkää ja arvatkaa! 🎨",
+    footer: "DrawStorm © 2026 · Piirtäkää ja arvatkaa! 🖌️⚡",
     drawingMsg: "🎨 Piirtäkää! Muut saavat arvata!",
     correctMsg: "🎉 OIKEIN! +1 piste!",
     statusCorrect: "✅ Oikein",
@@ -270,7 +270,8 @@ const palette = [
   "#923bff","#ed35ad","#87512d","#777777"
 ];
 
-let canvas, ctx;
+const canvas = document.getElementById("canvas");
+const ctx = canvas ? canvas.getContext("2d") : null;
 let drawing = false;
 let score = 0, time = 60;
 let currentWord = "";
@@ -287,7 +288,7 @@ let audioContext = null;
 
 function getLang() {
   const select = document.getElementById("language");
-  return i18n[select.value] ? select.value : "en";
+  return select && i18n[select.value] ? select.value : "en";
 }
 
 function t() {
@@ -332,6 +333,7 @@ function applyLanguage(lang) {
 function sound(freq = 600, duration = 0.12) {
   try {
     audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === "suspended") audioContext.resume();
     const osc = audioContext.createOscillator();
     const gain = audioContext.createGain();
     osc.connect(gain);
@@ -345,19 +347,25 @@ function sound(freq = 600, duration = 0.12) {
 }
 
 function setupCanvas() {
-  canvas = document.getElementById("canvas");
-  ctx = canvas.getContext("2d");
+  if (!canvas || !ctx) return;
   const rect = canvas.getBoundingClientRect();
+  const width = Math.max(300, rect.width || canvas.clientWidth || 600);
+  const height = 380;
+  const dpr = window.devicePixelRatio || 1;
   const old = document.createElement("canvas");
   old.width = canvas.width;
   old.height = canvas.height;
-  if (canvas.width) old.getContext("2d").drawImage(canvas, 0, 0);
-  canvas.width = rect.width * devicePixelRatio;
-  canvas.height = 380 * devicePixelRatio;
-  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  if (canvas.width && canvas.height) {
+    old.getContext("2d").drawImage(canvas, 0, 0);
+  }
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = "white";
-  ctx.fillRect(0, 0, rect.width, 380);
-  if (old.width) ctx.drawImage(old, 0, 0, old.width, old.height, 0, 0, rect.width, 380);
+  ctx.fillRect(0, 0, width, height);
+  if (old.width && old.height) {
+    ctx.drawImage(old, 0, 0, old.width, old.height, 0, 0, width, height);
+  }
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 }
@@ -376,7 +384,7 @@ function startGame() {
   document.getElementById("game").classList.remove("hidden");
   updateStats();
   createColors();
-  setupCanvas();
+  requestAnimationFrame(() => setupCanvas());
   nextWord();
   active = true;
   timerInterval = setInterval(() => {
@@ -396,7 +404,17 @@ function shuffle(a) {
 }
 
 function getRecord() {
-  return Number(localStorage.getItem("drawstormRecord") || 0);
+  try {
+    return Number(localStorage.getItem("drawstormRecord") || 0);
+  } catch (e) {
+    return 0;
+  }
+}
+
+function setRecord(val) {
+  try {
+    localStorage.setItem("drawstormRecord", String(val));
+  } catch (e) {}
 }
 
 function updateStats() {
@@ -501,8 +519,9 @@ function setTool(tName) {
 function clearCanvas() {
   if (!ctx || !canvas) return;
   const rect = canvas.getBoundingClientRect();
+  const width = Math.max(300, rect.width || canvas.clientWidth || 600);
   ctx.fillStyle = "white";
-  ctx.fillRect(0, 0, rect.width, rect.height);
+  ctx.fillRect(0, 0, width, 380);
 }
 
 function getPosition(e) {
@@ -510,38 +529,38 @@ function getPosition(e) {
   return { x: e.clientX - r.left, y: e.clientY - r.top };
 }
 
-canvas = document.getElementById("canvas");
+if (canvas && ctx) {
+  canvas.addEventListener("pointerdown", e => {
+    if (!active || !wordVisible) return;
+    drawing = true;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    const p = getPosition(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x + 0.1, p.y + 0.1);
+    ctx.strokeStyle = tool === "eraser" ? "white" : color;
+    ctx.lineWidth = tool === "eraser" ? brushSize * 3 : brushSize;
+    ctx.stroke();
+  });
 
-canvas.addEventListener("pointerdown", e => {
-  if (!active || !wordVisible) return;
-  drawing = true;
-  canvas.setPointerCapture(e.pointerId);
-  const p = getPosition(e);
-  ctx.beginPath();
-  ctx.moveTo(p.x, p.y);
-  ctx.lineTo(p.x + 0.1, p.y + 0.1);
-  ctx.strokeStyle = tool === "eraser" ? "white" : color;
-  ctx.lineWidth = tool === "eraser" ? brushSize * 3 : brushSize;
-  ctx.stroke();
-});
+  canvas.addEventListener("pointermove", e => {
+    if (!drawing) return;
+    const p = getPosition(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.strokeStyle = tool === "eraser" ? "white" : color;
+    ctx.lineWidth = tool === "eraser" ? brushSize * 3 : brushSize;
+    ctx.stroke();
+  });
 
-canvas.addEventListener("pointermove", e => {
-  if (!drawing) return;
-  const p = getPosition(e);
-  ctx.lineTo(p.x, p.y);
-  ctx.strokeStyle = tool === "eraser" ? "white" : color;
-  ctx.lineWidth = tool === "eraser" ? brushSize * 3 : brushSize;
-  ctx.stroke();
-});
+  function stopDrawing() {
+    drawing = false;
+    ctx.closePath();
+  }
 
-function stopDrawing() {
-  drawing = false;
-  ctx && ctx.closePath();
+  canvas.addEventListener("pointerup", stopDrawing);
+  canvas.addEventListener("pointercancel", stopDrawing);
+  canvas.addEventListener("pointerleave", stopDrawing);
 }
-
-canvas.addEventListener("pointerup", stopDrawing);
-canvas.addEventListener("pointercancel", stopDrawing);
-canvas.addEventListener("pointerleave", stopDrawing);
 
 function endGame() {
   if (!active) return;
@@ -551,7 +570,7 @@ function endGame() {
   const dict = t();
   const old = getRecord();
   if (score > old) {
-    localStorage.setItem("drawstormRecord", score);
+    setRecord(score);
     document.getElementById("recordMessage").textContent = dict.newRecord;
   } else {
     document.getElementById("recordMessage").textContent = dict.oldRecord(getRecord());
@@ -572,6 +591,10 @@ function resetGame() {
   document.getElementById("results").classList.add("hidden");
   document.getElementById("setup").classList.remove("hidden");
 }
+
+window.addEventListener("resize", () => {
+  if (canvas && active) setupCanvas();
+});
 
 applyLanguage(getLang());
 </script>
