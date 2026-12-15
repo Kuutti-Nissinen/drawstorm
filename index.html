@@ -1,731 +1,720 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DrawStorm 🖌️⚡</title>
-<style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:#101426;
-  color:#ffffff;
-  font-family:Arial,sans-serif;
-  text-align:center;
-}
-header{
-  padding:20px;
-  background:linear-gradient(120deg,#713bff,#ed3ca5);
-}
-h1{
-  font-size:38px;
-  margin:0;
-  font-weight:900;
-}
-header p{
-  margin:7px 0 0;
-  color:#ffe4fa;
-}
-main{
-  max-width:900px;
-  margin:0 auto;
-  padding:16px;
-}
-.panel{
-  background:#1b223b;
-  border:1px solid #343d5e;
-  border-radius:18px;
-  padding:18px;
-  margin:14px 0;
-}
-button,select{
-  border:0;
-  border-radius:11px;
-  padding:12px 17px;
-  font-size:15px;
-  font-weight:bold;
-  cursor:pointer;
-}
-button{
-  background:#7955ff;
-  color:#ffffff;
-}
-button:hover{
-  filter:brightness(1.15);
-}
-button:disabled{
-  opacity:0.4;
-  cursor:not-allowed;
-}
-.green{background:#14bd83;}
-.red{background:#e94b68;}
-.orange{background:#ef9c36;}
-.gray{background:#45516f;}
-select{
-  background:#303b59;
-  color:#ffffff;
-}
-.stats{
-  display:flex;
-  justify-content:space-around;
-  gap:8px;
-  flex-wrap:wrap;
-  font-size:17px;
-  font-weight:bold;
-}
-.stat{
-  background:#293452;
-  padding:12px;
-  border-radius:12px;
-  flex:1;
-  min-width:140px;
-}
-.stat-label{
-  display:block;
-}
-.stat-value{
-  display:block;
-  color:#ffdc63;
-  font-size:25px;
-  margin-top:5px;
-}
-#timer{
-  font-size:36px;
-  color:#ffdf62;
-}
-#word{
-  font-size:28px;
-  color:#ffda69;
-  font-weight:900;
-  min-height:36px;
-  margin:8px 0;
-}
-#canvas{
-  width:100%;
-  height:380px;
-  background:#ffffff;
-  border-radius:13px;
-  touch-action:none;
-  display:block;
-  cursor:crosshair;
-}
-.tools{
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  gap:9px;
-  margin:14px 0;
-}
-.colors{
-  display:flex;
-  gap:9px;
-  justify-content:center;
-  flex-wrap:wrap;
-  margin:12px;
-}
-.color{
-  width:32px;
-  height:32px;
-  border-radius:50%;
-  border:3px solid #ffffff;
-  padding:0;
-}
-.active{
-  outline:3px solid #ffdc61;
-  outline-offset:3px;
-}
-#history,#finalHistory{
-  text-align:left;
-  max-height:180px;
-  overflow:auto;
-}
-.history-item{
-  padding:7px;
-  border-bottom:1px solid #343d5e;
-}
-.hidden{
-  display:none !important;
-}
-#message{
-  font-size:19px;
-  color:#69f0bd;
-  font-weight:bold;
-  margin:12px;
-  min-height:24px;
-}
-footer{
-  padding:25px;
-  color:#8f9ab6;
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>DrawStorm ✏️💡</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #090d16;
+      font-weight: 700;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    select, button, input {
+      font-family: inherit;
+      font-size: 0.92rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 8px 12px;
+      outline: none;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--panel-2);
+      transform: translateY(-1px);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #090d16;
+      border: none;
+      font-weight: 700;
+    }
+
+    button.primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      padding: 12px 20px;
+      background: rgba(30, 41, 59, 0.5);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .secret-word {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.14em;
+      color: #fde047;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 16px;
+      padding: 16px 20px 24px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .board-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .palette {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .swatch.active {
+      border-color: #ffffff;
+      transform: scale(1.15);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 280px;
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .guess-log {
+      height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .msg {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+
+    .msg.correct {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #bbf7d0;
+      font-weight: 600;
+    }
+
+    .msg.system {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    .guess-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .guess-form input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .scoreboard {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.45);
+      font-size: 0.88rem;
+    }
+
+    .score-pill {
+      background: var(--panel-2);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+  </style>
 </head>
 <body>
+  <header>
+    <div class="brand">
+      <h1>DrawStorm ✏️💡</h1>
+      <span class="badge" id="badgeText">Free Browser Party Game</span>
+    </div>
+    <div class="header-controls">
+      <select id="langSelect" aria-label="Language">
+        <option value="en">🌍 English</option>
+        <option value="fi">🌍 Suomi</option>
+      </select>
+      <button id="newRoundBtn" class="primary">⚡ New Round</button>
+    </div>
+  </header>
 
-<header>
-  <h1 id="appTitle">🖌️⚡ DrawStorm</h1>
-  <p id="appSubtitle">Draw. Guess. Win. ✏️💡🏆</p>
-</header>
+  <section class="status-bar">
+    <div class="stat">
+      <span class="stat-label" id="lblRound">Round</span>
+      <span class="stat-value" id="roundVal">1</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label" id="lblTimer">Time Left</span>
+      <span class="stat-value" id="timerVal">60s</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label" id="lblWord">Secret Word</span>
+      <span class="stat-value">
+        <span class="secret-word" id="wordVal">••••••</span>
+        <button id="toggleWordBtn" style="padding: 4px 8px; font-size: 0.78rem;">👁️ Show</button>
+      </span>
+    </div>
+    <div class="stat">
+      <span class="stat-label" id="lblHint">Word Length</span>
+      <span class="stat-value" id="hintVal">-</span>
+    </div>
+  </section>
 
-<main>
-
-  <div class="panel" id="setup">
-    <h2 id="setupTitle">⚡ Let's start the game!</h2>
-    <p id="langLabel">Choose game language:</p>
-    <select id="language" onchange="applyLanguage(this.value)">
-      <option value="en">🇬🇧 English</option>
-      <option value="fi">🇫🇮 Suomi</option>
-    </select>
-    <p id="timeInfo">You have 60 seconds!</p>
-    <button class="green" id="startBtn" onclick="startGame()">🚀 START GAME</button>
-  </div>
-
-  <div id="game" class="hidden">
-
-    <div class="panel">
-      <div class="stats">
-        <div class="stat">
-          <span class="stat-label" id="scoreLabel">🏆 Score</span>
-          <span class="stat-value" id="score">0</span>
-        </div>
-        <div class="stat">
-          <span class="stat-label" id="timerLabel">⏱️ Time</span>
-          <span class="stat-value" id="timer">60</span>
-        </div>
-        <div class="stat">
-          <span class="stat-label" id="recordLabel">⭐ High Score</span>
-          <span class="stat-value" id="record">0</span>
+  <main>
+    <section class="board-card">
+      <div class="toolbar">
+        <div class="palette" id="palette"></div>
+        <div class="tool-group">
+          <input type="range" id="sizeSlider" min="2" max="28" value="6" title="Brush size" style="width: 90px; padding: 0;" />
+          <button id="eraserBtn">🧽 Eraser</button>
+          <button id="undoBtn">↩️ Undo</button>
+          <button id="clearBtn">🗑️ Clear</button>
         </div>
       </div>
-    </div>
 
-    <div class="panel" id="secretPanel">
-      <h3 id="secretHeading">🤫 Drawer's Secret Word</h3>
-      <div id="word">???</div>
-      <p id="secretInfo">Drawer: tap Show/Hide Word to peek, then Show to Guessers.</p>
-      <button class="gray" id="toggleWordBtn" onclick="toggleWordVisibility()">👁️ Show / Hide Word</button>
-      <button class="green" id="revealBtn" onclick="revealCanvas()">👀 Show to Guessers</button>
-    </div>
+      <div class="canvas-wrap">
+        <canvas id="drawCanvas" width="800" height="600"></canvas>
+      </div>
+    </section>
 
-    <div class="panel">
-      <h3 id="canvasHeading">🖌️ Drawing Area</h3>
-      <canvas id="canvas"></canvas>
-
-      <div class="tools">
-        <button onclick="setTool('pen')" id="penBtn">✏️ Pen</button>
-        <button onclick="setTool('eraser')" id="eraserBtn">🧽 Eraser</button>
-        <button class="gray" onclick="clearCanvas()" id="clearBtn">🗑️ Clear</button>
+    <aside class="side-column">
+      <div class="panel-card">
+        <div class="panel-title">
+          <span id="lblGuesses">Guesses & Chat</span>
+          <span id="scoreVal" style="color: var(--accent);">0 pts</span>
+        </div>
+        <div class="guess-log" id="guessLog"></div>
+        <form class="guess-form" id="guessForm">
+          <input type="text" id="guessInput" autocomplete="off" placeholder="Type your guess..." required />
+          <button type="submit" class="primary" id="guessBtn">Guess</button>
+        </form>
       </div>
 
-      <div class="colors" id="colors"></div>
-
-      <div>
-        <label><span id="sizeLabel">Brush size</span>: <span id="sizeValue">6</span></label><br>
-        <input type="range" min="2" max="30" value="6"
-          oninput="brushSize = Number(this.value); document.getElementById('sizeValue').textContent = this.value;">
+      <div class="panel-card">
+        <div class="panel-title">
+          <span id="lblPlayers">Players (Pass & Play)</span>
+        </div>
+        <div class="scoreboard" id="scoreboard"></div>
       </div>
-    </div>
+    </aside>
+  </main>
 
-    <div class="panel">
-      <h3 id="guessHeading">🎯 Did they guess right?</h3>
-      <button class="green" id="correctBtn" onclick="correct()">✅ CORRECT! +1</button>
-      <button class="orange" id="skipBtn" onclick="skipWord()">⏭️ SKIP WORD</button>
-      <div id="message"></div>
-    </div>
-
-    <div class="panel">
-      <h3 id="historyHeading">📜 Round History</h3>
-      <div id="history"></div>
-    </div>
-
-    <div class="panel">
-      <button class="red" id="endBtn" onclick="endGame()">End Game</button>
-    </div>
-
-  </div>
-
-  <div class="panel hidden" id="results">
-    <h2 id="resultsTitle">🏆 Game Over!</h2>
-    <div style="font-size:55px">🎉</div>
-    <h2 id="finalScore">0 points</h2>
-    <p id="recordMessage"></p>
-    <div id="finalHistory"></div>
-    <button class="green" id="restartBtn" onclick="resetGame()">🔄 Play Again</button>
-  </div>
-
-</main>
-
-<footer id="footerText">
-  DrawStorm © 2026 · Draw and guess! 🖌️⚡
-</footer>
-
-<script>
-const i18n = {
-  en: {
-    langAttr: "en",
-    title: "DrawStorm 🖌️⚡",
-    subtitle: "Draw. Guess. Win. ✏️💡🏆",
-    setupTitle: "⚡ Let's start the game!",
-    langLabel: "Choose game language:",
-    timeInfo: "You have 60 seconds!",
-    startBtn: "🚀 START GAME",
-    scoreLabel: "🏆 Score",
-    timerLabel: "⏱️ Time",
-    recordLabel: "⭐ High Score",
-    secretHeading: "🤫 Drawer's Secret Word",
-    secretInfo: "Drawer: tap Show/Hide Word to peek, then Show to Guessers.",
-    toggleWordBtn: "👁️ Show / Hide Word",
-    revealBtn: "👀 Show to Guessers",
-    canvasHeading: "🖌️ Drawing Area",
-    penBtn: "✏️ Pen",
-    eraserBtn: "🧽 Eraser",
-    clearBtn: "🗑️ Clear",
-    sizeLabel: "Brush size",
-    guessHeading: "🎯 Did they guess right?",
-    correctBtn: "✅ CORRECT! +1",
-    skipBtn: "⏭️ SKIP WORD",
-    historyHeading: "📜 Round History",
-    emptyHistory: "No words yet.",
-    endBtn: "End Game",
-    resultsTitle: "🏆 Game Over!",
-    restartBtn: "🔄 Play Again",
-    footer: "DrawStorm © 2026 · Draw and guess! 🖌️⚡",
-    drawingMsg: "🎨 Draw now! Others can guess!",
-    correctMsg: "🎉 CORRECT! +1 point!",
-    statusCorrect: "✅ Correct",
-    statusSkipped: "⏭️ Skipped",
-    newRecord: "🎉 New high score! Congratulations!",
-    oldRecord: (rec) => `🏆 Your high score is ${rec} points.`,
-    finalScore: (pts) => `${pts} ${pts === 1 ? "point" : "points"}!`,
-    finalHistoryTitle: "<h3>📜 Round History</h3>"
-  },
-  fi: {
-    langAttr: "fi",
-    title: "DrawStorm 🖌️⚡",
-    subtitle: "Piirrä. Arvaa. Voita. ✏️💡🏆",
-    setupTitle: "⚡ Aloitetaan peli!",
-    langLabel: "Valitse pelin kieli:",
-    timeInfo: "Pelissä on 60 sekuntia aikaa!",
-    startBtn: "🚀 ALOITA PELI",
-    scoreLabel: "🏆 Pisteet",
-    timerLabel: "⏱️ Aikaa",
-    recordLabel: "⭐ Ennätys",
-    secretHeading: "🤫 Piirtäjän salainen sana",
-    secretInfo: "Piirtäjä: näytä/piilota sana tarvittaessa ja paina Näytä arvaajille.",
-    toggleWordBtn: "👁️ Näytä / Piilota sana",
-    revealBtn: "👀 Näytä arvaajille",
-    canvasHeading: "🖌️ Piirtoalue",
-    penBtn: "✏️ Kynä",
-    eraserBtn: "🧽 Pyyhekumi",
-    clearBtn: "🗑️ Tyhjennä",
-    sizeLabel: "Kynän koko",
-    guessHeading: "🎯 Arvasitteko oikein?",
-    correctBtn: "✅ OIKEIN! +1",
-    skipBtn: "⏭️ OHITA SANA",
-    historyHeading: "📜 Pelihistoria",
-    emptyHistory: "Ei vielä sanoja.",
-    endBtn: "Lopeta peli",
-    resultsTitle: "🏆 Peli päättyi!",
-    restartBtn: "🔄 Pelaa uudelleen",
-    footer: "DrawStorm © 2026 · Piirtäkää ja arvatkaa! 🖌️⚡",
-    drawingMsg: "🎨 Piirtäkää! Muut saavat arvata!",
-    correctMsg: "🎉 OIKEIN! +1 piste!",
-    statusCorrect: "✅ Oikein",
-    statusSkipped: "⏭️ Ohitettu",
-    newRecord: "🎉 Uusi ennätys! Onneksi olkoon!",
-    oldRecord: (rec) => `🏆 Ennätyksesi on ${rec} pistettä.`,
-    finalScore: (pts) => `${pts} pistettä!`,
-    finalHistoryTitle: "<h3>📜 Kierroksen historia</h3>"
-  }
-};
-
-const words = {
-  fi: [
-    "kissa","koira","elefantti","aurinko","kuu","tähti",
-    "pizza","hampurilainen","jäätelö","omena","banaani",
-    "auto","polkupyörä","lentokone","juna","laiva",
-    "talo","linna","koulu","kirkko","silta",
-    "puu","kukka","sieni","perhonen","käärme",
-    "lohikäärme","yksisarvinen","robotti","avaruusalus",
-    "raketti","merenneito","haamu","vampyyri",
-    "joulupukki","lumiukko","sateenkaari","ukkonen",
-    "sateenvarjo","kruunu","kitara","piano","jalkapallo",
-    "koripallo","hiihtäjä","uimari","kokki","poliisi",
-    "palomies","lääkäri","merirosvo","kuningas",
-    "prinsessa","noita","apina","pingviini","kirahvi",
-    "leijona","krokotiili","kilpikonna","mustekala",
-    "jäätelöauto","puhelin","tietokone","televisio"
-  ],
-  en: [
-    "cat","dog","elephant","sun","moon","star",
-    "pizza","hamburger","ice cream","apple","banana",
-    "car","bicycle","airplane","train","ship",
-    "house","castle","school","church","bridge",
-    "tree","flower","mushroom","butterfly","snake",
-    "dragon","unicorn","robot","spaceship","rocket",
-    "mermaid","ghost","vampire","Santa Claus",
-    "snowman","rainbow","thunder","umbrella","crown",
-    "guitar","piano","football","basketball","skier",
-    "swimmer","chef","police officer","firefighter",
-    "doctor","pirate","king","princess","witch",
-    "monkey","penguin","giraffe","lion","crocodile",
-    "turtle","octopus","ice cream truck","phone",
-    "computer","television"
-  ]
-};
-
-const palette = [
-  "#000000","#ffffff","#ff3030","#ff8c00",
-  "#ffd900","#19bd62","#00b9e8","#2464ff",
-  "#923bff","#ed35ad","#87512d","#777777"
-];
-
-const canvas = document.getElementById("canvas");
-const ctx = canvas ? canvas.getContext("2d") : null;
-let drawing = false;
-let score = 0;
-let time = 60;
-let currentWord = "";
-let remaining = [];
-let history = [];
-let timerInterval = null;
-let brushSize = 6;
-let tool = "pen";
-let color = "#000000";
-let active = false;
-let wordVisible = false;
-let peekWord = false;
-let audioContext = null;
-
-function getLang() {
-  const select = document.getElementById("language");
-  return select && i18n[select.value] ? select.value : "en";
-}
-
-function t() {
-  return i18n[getLang()];
-}
-
-function applyLanguage(lang) {
-  const dict = i18n[lang] || i18n.en;
-  document.documentElement.lang = dict.langAttr;
-  document.title = dict.title;
-  document.getElementById("appTitle").textContent = dict.title;
-  document.getElementById("appSubtitle").textContent = dict.subtitle;
-  document.getElementById("setupTitle").textContent = dict.setupTitle;
-  document.getElementById("langLabel").textContent = dict.langLabel;
-  document.getElementById("timeInfo").textContent = dict.timeInfo;
-  document.getElementById("startBtn").textContent = dict.startBtn;
-  document.getElementById("scoreLabel").textContent = dict.scoreLabel;
-  document.getElementById("timerLabel").textContent = dict.timerLabel;
-  document.getElementById("recordLabel").textContent = dict.recordLabel;
-  document.getElementById("secretHeading").textContent = dict.secretHeading;
-  document.getElementById("secretInfo").textContent = dict.secretInfo;
-  document.getElementById("toggleWordBtn").textContent = dict.toggleWordBtn;
-  document.getElementById("revealBtn").textContent = dict.revealBtn;
-  document.getElementById("canvasHeading").textContent = dict.canvasHeading;
-  document.getElementById("penBtn").textContent = dict.penBtn;
-  document.getElementById("eraserBtn").textContent = dict.eraserBtn;
-  document.getElementById("clearBtn").textContent = dict.clearBtn;
-  document.getElementById("sizeLabel").textContent = dict.sizeLabel;
-  document.getElementById("guessHeading").textContent = dict.guessHeading;
-  document.getElementById("correctBtn").textContent = dict.correctBtn;
-  document.getElementById("skipBtn").textContent = dict.skipBtn;
-  document.getElementById("historyHeading").textContent = dict.historyHeading;
-  document.getElementById("endBtn").textContent = dict.endBtn;
-  document.getElementById("resultsTitle").textContent = dict.resultsTitle;
-  document.getElementById("restartBtn").textContent = dict.restartBtn;
-  document.getElementById("footerText").textContent = dict.footer;
-
-  document.getElementById("word").textContent = peekWord && currentWord ? currentWord : "???";
-  renderHistory();
-}
-
-function sound(freq = 600, duration = 0.12) {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    audioContext = audioContext || new AudioCtx();
-    if (audioContext.state === "suspended") {
-      audioContext.resume();
-    }
-    const osc = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    osc.connect(gain);
-    gain.connect(audioContext.destination);
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.12, audioContext.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
-    osc.start();
-    osc.stop(audioContext.currentTime + duration);
-  } catch (e) {}
-}
-
-function setupCanvas() {
-  if (!canvas || !ctx) return;
-  const rect = canvas.getBoundingClientRect();
-  const width = Math.max(260, rect.width || canvas.clientWidth || 600);
-  const height = 380;
-  const dpr = window.devicePixelRatio || 1;
-  const old = document.createElement("canvas");
-  old.width = canvas.width;
-  old.height = canvas.height;
-  if (canvas.width && canvas.height) {
-    old.getContext("2d").drawImage(canvas, 0, 0);
-  }
-  canvas.width = Math.round(width * dpr);
-  canvas.height = Math.round(height * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, width, height);
-  if (old.width && old.height) {
-    ctx.drawImage(old, 0, 0, old.width, old.height, 0, 0, width, height);
-  }
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-}
-
-function startGame() {
-  clearInterval(timerInterval);
-  const lang = getLang();
-  applyLanguage(lang);
-  score = 0;
-  time = 60;
-  history = [];
-  remaining = [...words[lang]];
-  shuffle(remaining);
-  document.getElementById("setup").classList.add("hidden");
-  document.getElementById("results").classList.add("hidden");
-  document.getElementById("game").classList.remove("hidden");
-  updateStats();
-  createColors();
-  nextWord();
-  requestAnimationFrame(() => {
-    setupCanvas();
-    clearCanvas();
-  });
-  active = true;
-  timerInterval = setInterval(() => {
-    if (!active) return;
-    time--;
-    updateStats();
-    if (time <= 10 && time > 0) sound(800, 0.08);
-    if (time <= 0) endGame();
-  }, 1000);
-}
-
-function shuffle(a) {
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-}
-
-function getRecord() {
-  try {
-    return Number(localStorage.getItem("drawstormRecord") || 0);
-  } catch (e) {
-    return 0;
-  }
-}
-
-function setRecord(val) {
-  try {
-    localStorage.setItem("drawstormRecord", String(val));
-  } catch (e) {}
-}
-
-function updateStats() {
-  document.getElementById("score").textContent = score;
-  document.getElementById("timer").textContent = time;
-  document.getElementById("timer").style.color = time <= 10 ? "#ff536b" : "#ffdf62";
-  document.getElementById("record").textContent = getRecord();
-}
-
-function nextWord() {
-  const lang = getLang();
-  if (remaining.length === 0) {
-    remaining = [...words[lang]];
-    shuffle(remaining);
-  }
-  currentWord = remaining.pop();
-  wordVisible = false;
-  peekWord = false;
-  document.getElementById("word").textContent = "???";
-  document.getElementById("secretPanel").classList.remove("hidden");
-  document.getElementById("message").textContent = "";
-  clearCanvas();
-}
-
-function toggleWordVisibility() {
-  if (!active || wordVisible) return;
-  peekWord = !peekWord;
-  document.getElementById("word").textContent = peekWord ? currentWord : "???";
-}
-
-function revealCanvas() {
-  if (!active) return;
-  wordVisible = true;
-  peekWord = false;
-  document.getElementById("word").textContent = "???";
-  document.getElementById("secretPanel").classList.add("hidden");
-  document.getElementById("message").textContent = t().drawingMsg;
-  sound(500);
-}
-
-function correct() {
-  if (!active || !wordVisible) return;
-  score++;
-  history.unshift({ word: currentWord, ok: true });
-  renderHistory();
-  updateStats();
-  sound(850, 0.2);
-  document.getElementById("message").textContent = t().correctMsg;
-  nextWord();
-}
-
-function skipWord() {
-  if (!active || !wordVisible) return;
-  history.unshift({ word: currentWord, ok: false });
-  renderHistory();
-  sound(300);
-  nextWord();
-}
-
-function renderHistory() {
-  const box = document.getElementById("history");
-  if (!history.length) {
-    box.textContent = t().emptyHistory;
-    return;
-  }
-  const dict = t();
-  box.innerHTML = history.map(h => {
-    const label = h.ok ? dict.statusCorrect : dict.statusSkipped;
-    return `<div class="history-item">${label} — ${escapeHTML(h.word)}</div>`;
-  }).join("");
-}
-
-function escapeHTML(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
-}
-
-function createColors() {
-  const box = document.getElementById("colors");
-  box.innerHTML = "";
-  palette.forEach(c => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "color";
-    b.style.background = c;
-    b.onclick = () => {
-      color = c;
-      tool = "pen";
-      document.querySelectorAll(".color").forEach(x => x.classList.remove("active"));
-      b.classList.add("active");
+  <script>
+    const WORD_BANK = {
+      en: [
+        "lighthouse", "volcano", "spaceship", "cactus", "compass",
+        "hourglass", "penguin", "windmill", "treasure", "rainbow",
+        "telescope", "castle", "octopus", "skateboard", "campfire"
+      ],
+      fi: [
+        "majakka", "tulivuori", "avaruusalus", "kaktus", "kompassi",
+        "tiimalasi", "pingviini", "tuulimylly", "aarre", "sateenkaari",
+        "kaukoputki", "linna", "mustekala", "rullalauta", "nuotio"
+      ]
     };
-    if (c === color) b.classList.add("active");
-    box.appendChild(b);
-  });
-}
 
-function setTool(tName) {
-  tool = tName;
-  sound(450);
-}
+    const I18N = {
+      en: {
+        badge: "Free Browser Party Game",
+        round: "Round",
+        timer: "Time Left",
+        word: "Secret Word",
+        hint: "Word Length",
+        show: "👁️ Show",
+        hide: "🙈 Hide",
+        eraser: "🧽 Eraser",
+        undo: "↩️ Undo",
+        clear: "🗑️ Clear",
+        newRound: "⚡ New Round",
+        guesses: "Guesses & Chat",
+        players: "Players (Pass & Play)",
+        guessPlaceholder: "Type your guess...",
+        guessBtn: "Guess",
+        roundStarted: (r, len) => `Round ${r} started! Secret word has ${len} letters.`,
+        correctGuess: (name, pts) => `🎉 ${name} guessed the word! (+${pts} pts)`,
+        wrongGuess: (name, text) => `${name}: ${text}`,
+        timeUp: (word) => `⏰ Time's up! The word was "${word}".`,
+        letters: (n) => `${n} letters`
+      },
+      fi: {
+        badge: "Ilmainen selainseurapeli",
+        round: "Kierros",
+        timer: "Aikaa jäljellä",
+        word: "Salainen sana",
+        hint: "Sanan pituus",
+        show: "👁️ Näytä",
+        hide: "🙈 Piilota",
+        eraser: "🧽 Kumi",
+        undo: "↩️ Kumoa",
+        clear: "🗑️ Tyhjennä",
+        newRound: "⚡ Uusi kierros",
+        guesses: "Arvaukset ja chatti",
+        players: "Pelaajat (Vuorotellen)",
+        guessPlaceholder: "Kirjoita arvauksesi...",
+        guessBtn: "Arvaa",
+        roundStarted: (r, len) => `Kierros ${r} alkoi! Salaisessa sanassa on ${len} kirjainta.`,
+        correctGuess: (name, pts) => `🎉 ${name} arvasi sanan! (+${pts} pistettä)`,
+        wrongGuess: (name, text) => `${name}: ${text}`,
+        timeUp: (word) => `⏰ Aika loppui! Sana oli "${word}".`,
+        letters: (n) => `${n} kirjainta`
+      }
+    };
 
-function clearCanvas() {
-  if (!ctx || !canvas) return;
-  const rect = canvas.getBoundingClientRect();
-  const width = Math.max(260, rect.width || canvas.clientWidth || 600);
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, width, 380);
-}
+    const COLORS = [
+      "#0f172a", "#ef4444", "#f97316", "#eab308",
+      "#22c55e", "#06b6d4", "#3b82f6", "#a855f7", "#ec4899"
+    ];
 
-function getPosition(e) {
-  const r = canvas.getBoundingClientRect();
-  return {
-    x: e.clientX - r.left,
-    y: e.clientY - r.top
-  };
-}
+    const state = {
+      lang: "en",
+      round: 1,
+      timeLeft: 60,
+      secretWord: "",
+      wordVisible: false,
+      roundSolved: false,
+      color: COLORS[0],
+      size: 6,
+      eraser: false,
+      drawing: false,
+      history: [],
+      players: [
+        { name: "Player 1", score: 0 },
+        { name: "Player 2", score: 0 },
+        { name: "Player 3", score: 0 }
+      ],
+      activeGuesserIndex: 1
+    };
 
-if (canvas && ctx) {
-  canvas.addEventListener("pointerdown", e => {
-    if (!active || !wordVisible) return;
-    drawing = true;
-    try {
-      canvas.setPointerCapture(e.pointerId);
-    } catch (err) {}
-    const p = getPosition(e);
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-    ctx.lineTo(p.x + 0.1, p.y + 0.1);
-    ctx.strokeStyle = tool === "eraser" ? "#ffffff" : color;
-    ctx.lineWidth = tool === "eraser" ? brushSize * 3 : brushSize;
-    ctx.stroke();
-  });
+    const canvas = document.getElementById("drawCanvas");
+    const ctx = canvas.getContext("2d");
+    const paletteEl = document.getElementById("palette");
+    const guessLogEl = document.getElementById("guessLog");
+    const scoreboardEl = document.getElementById("scoreboard");
+    const guessInputEl = document.getElementById("guessInput");
 
-  canvas.addEventListener("pointermove", e => {
-    if (!drawing) return;
-    const p = getPosition(e);
-    ctx.lineTo(p.x, p.y);
-    ctx.strokeStyle = tool === "eraser" ? "#ffffff" : color;
-    ctx.lineWidth = tool === "eraser" ? brushSize * 3 : brushSize;
-    ctx.stroke();
-  });
+    let timerId = null;
 
-  function stopDrawing() {
-    drawing = false;
-    ctx.closePath();
-  }
+    function t() {
+      return I18N[state.lang];
+    }
 
-  canvas.addEventListener("pointerup", stopDrawing);
-  canvas.addEventListener("pointercancel", stopDrawing);
-  canvas.addEventListener("pointerleave", stopDrawing);
-}
+    function initPalette() {
+      paletteEl.innerHTML = "";
+      COLORS.forEach((hex, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "swatch" + (idx === 0 ? " active" : "");
+        btn.style.background = hex;
+        btn.setAttribute("aria-label", hex);
+        btn.addEventListener("click", () => {
+          state.eraser = false;
+          state.color = hex;
+          document.getElementById("eraserBtn").style.borderColor = "var(--border)";
+          document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+          btn.classList.add("active");
+        });
+        paletteEl.appendChild(btn);
+      });
+    }
 
-function endGame() {
-  if (!active) return;
-  active = false;
-  drawing = false;
-  clearInterval(timerInterval);
-  const dict = t();
-  const old = getRecord();
-  if (score > old) {
-    setRecord(score);
-    document.getElementById("recordMessage").textContent = dict.newRecord;
-  } else {
-    document.getElementById("recordMessage").textContent = dict.oldRecord(getRecord());
-  }
-  document.getElementById("game").classList.add("hidden");
-  document.getElementById("results").classList.remove("hidden");
-  document.getElementById("finalScore").textContent = dict.finalScore(score);
-  document.getElementById("finalHistory").innerHTML =
-    dict.finalHistoryTitle +
-    history.map(h => {
-      const label = h.ok ? dict.statusCorrect : dict.statusSkipped;
-      return `<div class="history-item">${label} — ${escapeHTML(h.word)}</div>`;
-    }).join("");
-  sound(900, 0.4);
-}
+    function saveSnapshot() {
+      if (state.history.length > 25) state.history.shift();
+      state.history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    }
 
-function resetGame() {
-  document.getElementById("results").classList.add("hidden");
-  document.getElementById("setup").classList.remove("hidden");
-}
+    function clearCanvas(record = true) {
+      if (record) saveSnapshot();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
 
-window.addEventListener("resize", () => {
-  if (canvas && active) {
-    setupCanvas();
-  }
-});
+    function getCanvasPos(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (evt.clientX - rect.left) * scaleX,
+        y: (evt.clientY - rect.top) * scaleY
+      };
+    }
 
-applyLanguage(getLang());
-</script>
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      saveSnapshot();
+      state.drawing = true;
+      const pos = getCanvasPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = state.size;
+      ctx.strokeStyle = state.eraser ? "#ffffff" : state.color;
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!state.drawing) return;
+      const pos = getCanvasPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    });
+
+    function stopDrawing() {
+      if (!state.drawing) return;
+      state.drawing = false;
+      ctx.closePath();
+    }
+
+    window.addEventListener("pointerup", stopDrawing);
+    canvas.addEventListener("pointercancel", stopDrawing);
+
+    document.getElementById("sizeSlider").addEventListener("input", (e) => {
+      state.size = Number(e.target.value);
+    });
+
+    document.getElementById("eraserBtn").addEventListener("click", (e) => {
+      state.eraser = !state.eraser;
+      e.currentTarget.style.borderColor = state.eraser ? "var(--accent)" : "var(--border)";
+      if (state.eraser) {
+        document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+      }
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      if (!state.history.length) return;
+      const snap = state.history.pop();
+      ctx.putImageData(snap, 0, 0);
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => clearCanvas(true));
+
+    document.getElementById("toggleWordBtn").addEventListener("click", () => {
+      state.wordVisible = !state.wordVisible;
+      renderUI();
+    });
+
+    document.getElementById("langSelect").addEventListener("change", (e) => {
+      state.lang = e.target.value;
+      startRound(false);
+    });
+
+    document.getElementById("newRoundBtn").addEventListener("click", () => {
+      state.round += 1;
+      startRound(true);
+    });
+
+    function addLog(text, type = "") {
+      const div = document.createElement("div");
+      div.className = "msg" + (type ? ` ${type}` : "");
+      div.textContent = text;
+      guessLogEl.appendChild(div);
+      guessLogEl.scrollTop = guessLogEl.scrollHeight;
+    }
+
+    function renderScoreboard() {
+      scoreboardEl.innerHTML = "";
+      state.players.forEach((p, idx) => {
+        const row = document.createElement("div");
+        row.className = "score-row";
+        const marker = idx === state.activeGuesserIndex ? " 🎯" : "";
+        row.innerHTML = `<span>${p.name}${marker}</span><span class="score-pill">${p.score}</span>`;
+        scoreboardEl.appendChild(row);
+      });
+    }
+
+    function renderUI() {
+      const tr = t();
+      document.getElementById("badgeText").textContent = tr.badge;
+      document.getElementById("lblRound").textContent = tr.round;
+      document.getElementById("lblTimer").textContent = tr.timer;
+      document.getElementById("lblWord").textContent = tr.word;
+      document.getElementById("lblHint").textContent = tr.hint;
+      document.getElementById("eraserBtn").textContent = tr.eraser;
+      document.getElementById("undoBtn").textContent = tr.undo;
+      document.getElementById("clearBtn").textContent = tr.clear;
+      document.getElementById("newRoundBtn").textContent = tr.newRound;
+      document.getElementById("lblGuesses").textContent = tr.guesses;
+      document.getElementById("lblPlayers").textContent = tr.players;
+      document.getElementById("guessBtn").textContent = tr.guessBtn;
+      guessInputEl.placeholder = tr.guessPlaceholder;
+      document.getElementById("toggleWordBtn").textContent = state.wordVisible ? tr.hide : tr.show;
+
+      document.getElementById("roundVal").textContent = state.round;
+      document.getElementById("timerVal").textContent = `${state.timeLeft}s`;
+      document.getElementById("wordVal").textContent = state.wordVisible
+        ? state.secretWord
+        : "•".repeat(state.secretWord.length || 6);
+      document.getElementById("hintVal").textContent = tr.letters(state.secretWord.length);
+
+      const totalPts = state.players.reduce((sum, p) => sum + p.score, 0);
+      document.getElementById("scoreVal").textContent = `${totalPts} pts`;
+      renderScoreboard();
+    }
+
+    function pickWord() {
+      const bank = WORD_BANK[state.lang] || WORD_BANK.en;
+      const candidate = bank[Math.floor(Math.random() * bank.length)];
+      return candidate === state.secretWord && bank.length > 1
+        ? bank[(bank.indexOf(candidate) + 1) % bank.length]
+        : candidate;
+    }
+
+    function startRound(clearBoard = true) {
+      clearInterval(timerId);
+      state.secretWord = pickWord();
+      state.timeLeft = 60;
+      state.wordVisible = false;
+      state.roundSolved = false;
+      state.history = [];
+      if (clearBoard) clearCanvas(false);
+
+      renderUI();
+      addLog(t().roundStarted(state.round, state.secretWord.length), "system");
+
+      timerId = setInterval(() => {
+        if (state.timeLeft > 0) {
+          state.timeLeft -= 1;
+          renderUI();
+        }
+        if (state.timeLeft <= 0) {
+          clearInterval(timerId);
+          addLog(t().timeUp(state.secretWord), "system");
+        }
+      }, 1000);
+    }
+
+    document.getElementById("guessForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const raw = guessInputEl.value.trim();
+      if (!raw) return;
+      guessInputEl.value = "";
+
+      const guesser = state.players[state.activeGuesserIndex];
+      const normalizedGuess = raw.toLowerCase();
+      const normalizedSecret = state.secretWord.toLowerCase();
+
+      if (!state.roundSolved && normalizedGuess === normalizedSecret) {
+        state.roundSolved = true;
+        const pts = Math.max(10, state.timeLeft);
+        guesser.score += pts;
+        clearInterval(timerId);
+        addLog(t().correctGuess(guesser.name, pts), "correct");
+      } else {
+        addLog(t().wrongGuess(guesser.name, raw));
+      }
+
+      state.activeGuesserIndex = (state.activeGuesserIndex + 1) % state.players.length;
+      renderUI();
+    });
+
+    initPalette();
+    clearCanvas(false);
+    startRound(true);
+  </script>
 </body>
 </html>
